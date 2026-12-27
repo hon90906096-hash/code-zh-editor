@@ -75,5 +75,8 @@ int main(void) {
 - Android 端受系统存储限制，导出结果会复制到剪贴板，可粘贴保存；个别机型可在预览区长按复制结果文本。
 
 ## 十、自行编译
-- **Windows**：在装有 Go 1.23+ 的环境进入 `src-win/`，执行 `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H windowsgui" -o 代码汉化编辑器.exe`。
+- **Windows**（Walk 强制要求 Common Controls 6.0 清单，否则窗口无法正常弹出）：
+  1. 用 [rsrc](https://github.com/akavel/rsrc) 把 `src-win/app.manifest` 生成资源文件：`rsrc -arch amd64 -manifest app.manifest -o rsrc_windows_amd64.syso`；
+  2. 进入 `src-win/`，执行 `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H windowsgui -s -w" -o 代码汉化编辑器.exe`。
+  3. 若启动异常，程序会在 exe 同目录写入 `codezh-error.log` 并弹出错误提示。
 - **Android**：用 JDK 11 与 Android build-tools 编译 `apk/src/` 下 Java 源码，经 d8 生成 dex、aapt2 链接、对齐后签名。
